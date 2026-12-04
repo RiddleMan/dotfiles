@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# lazy-lock.json hash: {{ include "dot_config/nvim/lazy-lock.json" | sha256sum }}
+# tooling.lua hash: {{ include "dot_config/nvim/lua/tooling.lua" | sha256sum }}
+# en.utf-8.add hash: {{ include "dot_config/nvim/spell/en.utf-8.add" | sha256sum }}
+
+set -e
+
+nvim --headless \
+  "+Lazy! restore" \
+  "+lua require('tooling').install()" \
+  "+mkspell! ~/.config/nvim/spell/en.utf-8.add" \
+  +qa
