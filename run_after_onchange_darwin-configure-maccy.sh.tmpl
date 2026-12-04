@@ -1,6 +1,8 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/usr/bin/env sh
 
+[ -d /Applications/Maccy.app ] || exit 0
+
 plist_name="org.p0deje.Maccy"
 
 # Show popup in the center

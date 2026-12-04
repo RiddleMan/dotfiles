@@ -1,6 +1,8 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/usr/bin/env sh
 
+[ -d /Applications/Lungo.app ] || exit 0
+
 plist_name="com.sindresorhus.Lungo"
 
 defaults write "$plist_name" activateAtLaunch -int 1

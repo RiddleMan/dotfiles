@@ -4,6 +4,8 @@
 app_name="Dash"
 plist_name="com.kapeli.dashdoc"
 
+[ -d "/Applications/$app_name.app" ] || exit 0
+
 killall "$app_name"
 
 defaults write "$plist_name" syncFolderPath -string "$HOME/.local/share/chezmoi/.dash/"
