@@ -38,3 +38,13 @@ A [chezmoi](https://www.chezmoi.io) source directory (`~/.local/share/chezmoi`) 
 - `.editorconfig`: 2-space indent, LF, final newline, trimmed trailing whitespace.
 - Use conventional commits (enforced by commitizen). Don't add a `Co-Authored-By: Claude` trailer (user preference).
 - `dot_config/nvim/lazy-lock.json` and `.dash/` are excluded from JSON/editorconfig linting; don't hand-format them.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `RiddleMan/dotfiles` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
