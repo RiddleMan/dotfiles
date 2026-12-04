@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stands in for the 1Password CLI: chezmoi's `op signin` and `op read` both get a dummy value.
+echo ci-dummy
