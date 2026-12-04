@@ -6,7 +6,7 @@ brew bundle --file=/dev/stdin <<EOF
 tap {{ . | quote }}
 {{ end -}}
 {{ range .packages.darwin.brew -}}
-brew {{ . | quote }}
+brew {{ . | quote }}{{ if eq (len (splitList "/" .)) 3 }}, trusted: true{{ end }}
 {{ end -}}
 {{ range concat .packages.darwin.cask (dig .hosttype (list) .packages.darwin.cask_by_hosttype) -}}
 cask {{ . | quote }}
