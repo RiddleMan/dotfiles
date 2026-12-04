@@ -72,7 +72,10 @@ jobs:
             init --apply --exclude=encrypted
 
       - name: Verify target state
-        run: ~/bin/chezmoi verify --exclude=encrypted,scripts
+        run: |
+          ~/bin/chezmoi status --exclude=encrypted,scripts
+          ~/bin/chezmoi diff --no-pager --exclude=encrypted,scripts,externals
+          ~/bin/chezmoi verify --exclude=encrypted,scripts
 
       - name: Check zsh startup
         run: |
