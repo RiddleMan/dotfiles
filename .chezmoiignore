@@ -14,3 +14,9 @@
 .claude/telemetry
 .claude/policy-limits*
 .claude/remote-settings*
+
+# Repo docs, not dotfiles
+CLAUDE.md
+README.md
+docs
+docs/**
