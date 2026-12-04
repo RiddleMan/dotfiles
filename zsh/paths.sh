@@ -7,6 +7,7 @@ export NDK_HOME="$ANDROID_HOME/ndk/26.1.10909125"
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 PATH="/usr/local/opt/python@2/libexec/bin"
+PATH="$HOME/.rd/bin"
 PATH="$PATH:/usr/local/bin"
 PATH="$PATH:$HOME/.bin"
 PATH="$PATH:/usr/bin"
