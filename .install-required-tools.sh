@@ -33,7 +33,7 @@ Darwin)
     (
       echo
       echo 'eval "$(/opt/homebrew/bin/brew shellenv)"'
-    ) >>/Users/Artur_Ptaszek/.zprofile
+    ) >>"$HOME/.zprofile"
     eval "$(/opt/homebrew/bin/brew shellenv)"
   fi
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 
-export ANDROID_HOME="/Users/$USER/Library/Android/sdk"
-export ANDROID_SDK_HOME="/Users/$USER/Library/Android/sdk"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export ANDROID_SDK_HOME="$HOME/Library/Android/sdk"
 export NDK_HOME="$ANDROID_HOME/ndk/26.1.10909125"
 
 android_studio_jbr="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
