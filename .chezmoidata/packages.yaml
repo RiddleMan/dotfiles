@@ -75,6 +75,7 @@ packages:
       - 1password
       - 1password-cli
       - adobe-creative-cloud
+      - claude-code
       - dash
       - docker-desktop
       - elgato-stream-deck

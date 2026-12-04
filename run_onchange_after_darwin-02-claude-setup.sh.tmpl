@@ -1,0 +1,40 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# Refresh marker (weekly): {{ now.Year }}-{{ div now.YearDay 7 }}
+# Data hash: {{ .claude | toJson | sha256sum }}
+{{- $c := .claude }}
+{{- $skills := $c.common.skills }}
+{{- $marketplaces := $c.common.marketplaces }}
+{{- $plugins := $c.common.plugins }}
+{{- if eq .hosttype "work" }}
+{{- $skills = concat $skills $c.work.skills }}
+{{- $marketplaces = concat $marketplaces $c.work.marketplaces }}
+{{- $plugins = concat $plugins $c.work.plugins }}
+{{- end }}
+
+warn() { echo "claude-setup: $*" >&2; }
+
+if command -v pnpm >/dev/null 2>&1; then
+{{- range $skills }}
+  pnpm dlx skills add {{ .source | quote }} -g -y -a claude-code{{ range .skills }} -s {{ . | quote }}{{ end }} || warn "failed to add skills from {{ .source }}"
+{{- end }}
+  pnpm dlx skills update -g -y || warn "skills update failed"
+else
+  warn "pnpm not found, skipping skills"
+fi
+
+if command -v claude >/dev/null 2>&1; then
+{{- range $marketplaces }}
+  claude plugin marketplace add {{ . | quote }} || warn "failed to add marketplace {{ . }}"
+{{- end }}
+  claude plugin marketplace update || warn "marketplace update failed"
+{{- range $plugins }}
+  claude plugin install {{ . | quote }} || warn "failed to install {{ . }}"
+  claude plugin update {{ . | quote }} || warn "failed to update {{ . }}"
+{{- end }}
+else
+  warn "claude not found, skipping plugins"
+fi
+
+exit 0
+{{ end -}}

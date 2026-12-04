@@ -1,0 +1,20 @@
+---
+# `work` entries apply only when hosttype = work.
+claude:
+  # enabledPlugins is deliberately absent: the `claude plugin` CLI owns it.
+  settings:
+    model: opus
+    theme: auto
+  common:
+    skills:
+      - source: vercel-labs/skills
+        skills: [find-skills]
+      - source: mattpocock/skills
+        skills: [setup-matt-pocock-skills]
+    marketplaces: []
+    plugins:
+      - mattpocock-skills@claude-plugins-official
+  work:
+    skills: []
+    marketplaces: []
+    plugins: []

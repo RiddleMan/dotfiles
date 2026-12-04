@@ -1,1 +1,16 @@
 .oh-my-zsh/cache/**
+
+# Claude Code runtime / org-managed state: never track
+.claude/skills/synced
+.claude/plugins
+.claude/projects
+.claude/sessions
+.claude/history.jsonl
+.claude/backups
+.claude/cache
+.claude/file-history
+.claude/shell-snapshots
+.claude/session-env
+.claude/telemetry
+.claude/policy-limits*
+.claude/remote-settings*
