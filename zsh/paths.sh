@@ -4,7 +4,10 @@ export ANDROID_HOME="/Users/$USER/Library/Android/sdk"
 export ANDROID_SDK_HOME="/Users/$USER/Library/Android/sdk"
 export NDK_HOME="$ANDROID_HOME/ndk/26.1.10909125"
 
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+android_studio_jbr="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+if [ -d "$android_studio_jbr" ]; then
+  export JAVA_HOME="$android_studio_jbr"
+fi
 
 PATH="/usr/local/opt/python@2/libexec/bin"
 PATH="$HOME/.rd/bin"
@@ -30,7 +33,9 @@ PATH="$PATH:$(go env GOPATH)/bin"
 PATH="${PATH}:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools"
 PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 PATH="$HOME/.cargo/bin:$PATH"
-PATH="$JAVA_HOME/bin:$PATH"
+if [ -n "$JAVA_HOME" ]; then
+  PATH="$JAVA_HOME/bin:$PATH"
+fi
 export PATH
 
 export XML_CATALOG_FILES="/usr/local/etc/xml/catalog"
