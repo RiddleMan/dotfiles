@@ -2,7 +2,7 @@
 
 set -e
 
-cd ~/.local/share/chezmoi/
+cd {{ .chezmoi.sourceDir | quote }}
 
 git config user.email "artur.ptaszek@gmail.com"
 git config core.sshCommand "ssh -i ~/.ssh/yubikey.pub"
