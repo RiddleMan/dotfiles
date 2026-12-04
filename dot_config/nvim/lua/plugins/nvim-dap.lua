@@ -26,8 +26,7 @@ return {
           handlers = {},
         },
       },
-      { "mxsdev/nvim-dap-vscode-js" },
-      { "rcarriga/nvim-dap-ui" },
+      { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } },
     },
     init = function()
       -- Set of default mappings

@@ -3,7 +3,7 @@ return {
     "rose-pine/neovim",
     lazy = false,
     priority = 1000,
-    as = "rose-pine",
+    name = "rose-pine",
     config = function()
       vim.cmd("colorscheme rose-pine")
     end,
@@ -42,8 +42,6 @@ return {
     },
   },
 
-  { "numToStr/Comment.nvim", event = "VeryLazy", opts = {} },
-
   { "tpope/vim-speeddating", event = "VeryLazy" },
 
   {
@@ -72,7 +70,7 @@ return {
     lazy = false,
   },
 
-  { "williamboman/mason.nvim", lazy = false, config = true },
+  { "mason-org/mason.nvim", lazy = false, config = true },
 
   {
     "ravitemer/mcphub.nvim",
@@ -105,7 +103,7 @@ return {
           disabled_tools = true,
         },
         claude = {
-          auth_type = "max",
+          auth_type = "subscription",
         },
         copilot = {
           hide_in_model_selector = true,
@@ -193,7 +191,7 @@ return {
         -- Make sure to set this up properly if you have lazy=true
         "MeanderingProgrammer/render-markdown.nvim",
         opts = {
-          file_types = { "markdown", "Avante" },
+          file_types = { "markdown", "markdown.Avante" },
         },
         ft = { "markdown", "Avante" },
       },

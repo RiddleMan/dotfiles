@@ -1,13 +1,18 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
+    lazy = false,
     build = ":TSUpdate",
     init = function()
-      vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
-        pattern = { "*.Tiltfile", "Tiltfile" },
-        callback = function()
-          local buf = vim.api.nvim_get_current_buf()
-          vim.api.nvim_buf_set_option(buf, "filetype", "starlark")
+      vim.filetype.add({
+        filename = { Tiltfile = "starlark" },
+        pattern = { [".*%.Tiltfile"] = "starlark" },
+      })
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("UserTreesitter", {}),
+        callback = function(args)
+          pcall(vim.treesitter.start, args.buf)
         end,
       })
     end,

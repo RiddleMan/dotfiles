@@ -1,24 +1,16 @@
-local is_chezmoi_path = function()
-  local path = vim.loop.fs_realpath(vim.api.nvim_buf_get_name(0))
-  if path then
-    return path:find(vim.fn.expand("~/.local/share/chezmoi"), 1, true) == 1
-  end
-  return false
-end
+local float_border = { border = "rounded" }
 
 return {
   { "aznhe21/actions-preview.nvim", lazy = true },
 
   {
-    "VonHeikemen/lsp-zero.nvim",
-    branch = "v3.x",
-    lazy = true,
-    init = function()
-      -- Disable automatic setup, we are doing it manually
-      vim.g.lsp_zero_extend_cmp = 0
-      vim.g.lsp_zero_extend_lspconfig = 0
-      vim.g.lsp_zero_extend_null_ls = 0
-    end,
+    "folke/lazydev.nvim",
+    ft = "lua",
+    opts = {
+      library = {
+        { path = "${3rd}/luv/library", words = { "vim%.uv" } },
+      },
+    },
   },
 
   {
@@ -28,7 +20,6 @@ return {
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
       "saadparwaiz1/cmp_luasnip",
-      "hrsh7th/cmp-nvim-lua",
 
       "L3MON4D3/LuaSnip",
       "rafamadriz/friendly-snippets",
@@ -48,19 +39,9 @@ return {
     },
 
     config = function()
-      local lsp_zero = require("lsp-zero")
-      lsp_zero.extend_cmp()
-
-      lsp_zero.set_sign_icons({
-        error = "✘",
-        warn = "▲",
-        hint = "⚑",
-        info = "",
-      })
-
       local cmp = require("cmp")
+      local luasnip = require("luasnip")
       require("luasnip.loaders.from_vscode").lazy_load()
-      local cmp_action = lsp_zero.cmp_action()
       local cmp_format = require("lspkind").cmp_format({
         mode = "symbol",
         max_width = 50,
@@ -69,15 +50,20 @@ return {
       })
 
       cmp.setup({
+        snippet = {
+          expand = function(args)
+            luasnip.lsp_expand(args.body)
+          end,
+        },
         preselect = "item",
         completion = {
           completeopt = "menu,menuone,noinsert",
         },
         sources = {
           -- { name = "copilot", group_index = 2 },
+          { name = "lazydev", group_index = 0 },
           { name = "path" },
           { name = "nvim_lsp" },
-          { name = "nvim_lua" },
           { name = "buffer", keyword_length = 3 },
           { name = "luasnip", keyword_length = 2 },
         },
@@ -90,8 +76,29 @@ return {
           ["<CR>"] = cmp.mapping.confirm({ select = true }),
           ["<C-e>"] = cmp.mapping.abort(),
 
-          ["<Tab>"] = cmp_action.luasnip_supertab(),
-          ["<S-Tab>"] = cmp_action.luasnip_shift_supertab(),
+          ["<Tab>"] = cmp.mapping(function(fallback)
+            local col = vim.fn.col(".") - 1
+            if cmp.visible() then
+              cmp.select_next_item()
+            elseif luasnip.expand_or_jumpable() then
+              luasnip.expand_or_jump()
+            elseif
+              col == 0 or vim.fn.getline("."):sub(col, col):match("%s")
+            then
+              fallback()
+            else
+              cmp.complete()
+            end
+          end, { "i", "s" }),
+          ["<S-Tab>"] = cmp.mapping(function(fallback)
+            if cmp.visible() then
+              cmp.select_prev_item()
+            elseif luasnip.jumpable(-1) then
+              luasnip.jump(-1)
+            else
+              fallback()
+            end
+          end, { "i", "s" }),
 
           ["<C-u>"] = cmp.mapping.scroll_docs(-4),
           ["<C-d>"] = cmp.mapping.scroll_docs(4),
@@ -122,76 +129,98 @@ return {
     "neovim/nvim-lspconfig",
     cmd = { "LspInfo", "LspInstall", "LspStart" },
     event = { "BufReadPre", "BufNewFile" },
-    opts = {
-      servers = {
-        tsserver = {
-          init_options = {
-            preferences = {
-              importModuleSpecifierPreference = "relative",
-            },
-          },
-        },
-      },
-    },
     dependencies = {
       "hrsh7th/cmp-nvim-lsp",
-      "williamboman/mason-lspconfig.nvim",
-      {
-        "folke/neodev.nvim",
-        cond = function()
-          local neodev_utils = require("neodev.util")
-
-          return neodev_utils.is_nvim_config() or is_chezmoi_path()
-        end,
-        opts = {
-          override = function(_, library)
-            if is_chezmoi_path() then
-              library.enabled = true
-              library.plugins = true
-              library.types = true
-              library.runtime = true
-            end
-          end,
-        },
-      },
+      "mason-org/mason-lspconfig.nvim",
     },
     config = function()
-      local wk = require("which-key")
-      local lsp_zero = require("lsp-zero")
-      lsp_zero.extend_lspconfig()
+      vim.lsp.config("*", {
+        capabilities = require("cmp_nvim_lsp").default_capabilities(),
+      })
 
-      lsp_zero.on_attach(function(_, bufnr)
-        lsp_zero.default_keymaps({
-          buffer = bufnr,
-          preserve_mappings = false,
-          exclude = { "<F4>" },
-        })
+      vim.lsp.config("ts_ls", {
+        init_options = {
+          preferences = {
+            importModuleSpecifierPreference = "relative",
+          },
+        },
+      })
 
-        wk.add({
-          {
-            "<leader>r",
-            vim.lsp.buf.rename,
-            desc = "Rename",
-            buffer = bufnr,
-          },
-          {
-            "<leader>K",
-            vim.lsp.buf.signature_help,
-            desc = "Symbol signature",
-            buffer = bufnr,
-          },
-          {
-            "<F4>",
-            function()
-              require("actions-preview").code_actions()
-            end,
-            desc = "LSP Code actions",
-          },
-        })
-      end)
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("UserLspKeymaps", {}),
+        callback = function(args)
+          require("which-key").add({
+            buffer = args.buf,
+            {
+              "K",
+              function()
+                vim.lsp.buf.hover(float_border)
+              end,
+              desc = "Hover documentation",
+            },
+            {
+              "gd",
+              vim.lsp.buf.definition,
+              desc = "Go to definition",
+            },
+            {
+              "gD",
+              vim.lsp.buf.declaration,
+              desc = "Go to declaration",
+            },
+            {
+              "gi",
+              vim.lsp.buf.implementation,
+              desc = "Go to implementation",
+            },
+            {
+              "go",
+              vim.lsp.buf.type_definition,
+              desc = "Go to type definition",
+            },
+            -- nowait: the built-in gr{n,a,r,i,t} maps would otherwise delay it
+            {
+              "gr",
+              vim.lsp.buf.references,
+              desc = "Go to references",
+              nowait = true,
+            },
+            {
+              "gs",
+              function()
+                vim.lsp.buf.signature_help(float_border)
+              end,
+              desc = "Show function signature",
+            },
+            { "gl", vim.diagnostic.open_float, desc = "Show diagnostic" },
+            { "<F2>", vim.lsp.buf.rename, desc = "Rename symbol" },
+            { "<leader>r", vim.lsp.buf.rename, desc = "Rename" },
+            {
+              "<F3>",
+              function()
+                vim.lsp.buf.format({ async = true })
+              end,
+              mode = { "n", "x" },
+              desc = "Format",
+            },
+            {
+              "<leader>K",
+              vim.lsp.buf.signature_help,
+              desc = "Symbol signature",
+            },
+            {
+              "<F4>",
+              function()
+                require("actions-preview").code_actions()
+              end,
+              desc = "LSP Code actions",
+            },
+          })
+        end,
+      })
 
       require("mason-lspconfig").setup({
-        -- List of language servers: https://github.com/neovim/nvim-lsp_zero.onfig/blob/master/doc/server_configurations.md
+        -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
         ensure_installed = {
           "html",
           "cssls",
@@ -201,25 +230,30 @@ return {
           "dockerls",
           "eslint",
           "graphql",
-          "ltex",
+          "ltex_plus",
           "jsonls",
           "marksman",
           "lua_ls",
           "yamlls",
           "vimls",
         },
-        handlers = {
-          lsp_zero.default_setup,
-        },
       })
 
       vim.diagnostic.config({
         virtual_text = false,
         severity_sort = true,
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = "✘",
+            [vim.diagnostic.severity.WARN] = "▲",
+            [vim.diagnostic.severity.HINT] = "⚑",
+            [vim.diagnostic.severity.INFO] = "",
+          },
+        },
         float = {
           style = "minimal",
           border = "rounded",
-          source = "always",
+          source = true,
           header = "",
           prefix = "",
         },

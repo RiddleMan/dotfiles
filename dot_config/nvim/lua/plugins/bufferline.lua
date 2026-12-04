@@ -12,7 +12,7 @@ local is_buffer_open_in_any_window = function(bufnr)
 end
 
 local is_buffer_mofiied = function(bufnr)
-  return vim.api.nvim_buf_get_option(bufnr, "modified")
+  return vim.bo[bufnr].modified
 end
 
 return {

@@ -42,11 +42,11 @@ See more: `:help spell`
 
 - `gl`: Show diagnostics in a floating window. See [:help vim.diagnostic.open_float()](<https://neovim.io/doc/user/diagnostic.html#vim.diagnostic.open_float()>).
 
-- `[d`: Move to the previous diagnostic in the current buffer. See [:help vim.diagnostic.goto_prev()](<https://neovim.io/doc/user/diagnostic.html#vim.diagnostic.goto_prev()>).
+- `[d`: Move to the previous diagnostic in the current buffer (Neovim default). See [:help vim.diagnostic.jump()](<https://neovim.io/doc/user/diagnostic.html#vim.diagnostic.jump()>).
 
-- `]d`: Move to the next diagnostic. See [:help vim.diagnostic.goto_next()](<https://neovim.io/doc/user/diagnostic.html#vim.diagnostic.goto_next()>).
+- `]d`: Move to the next diagnostic (Neovim default). See [:help vim.diagnostic.jump()](<https://neovim.io/doc/user/diagnostic.html#vim.diagnostic.jump()>).
 
-Source: https://github.com/VonHeikemen/lsp-zero.nvim/blob/v1.x/doc/md/lsp.md#default-keybindings
+Defined in [lsp.lua](../dot_config/nvim/lua/plugins/lsp.lua) (`LspAttach`). Neovim also provides `grn`, `gra`, `grr`, `gri`, `grt` and `gO` by default; see `:help lsp-defaults`.
 
 ### Summary
 
@@ -70,7 +70,7 @@ More: `:help neovim.setup()` - summary.mappings
 
 ## Telescope
 
-[Definitions](../dot_config/nvim/after/plugin/telescope.lua)
+[Definitions](../dot_config/nvim/lua/plugins/telescope.lua)
 
 - `<leader>pf` - pick project files `:h telescope.builtin.find_files()`
 
@@ -82,6 +82,6 @@ More: `:help neovim.setup()` - summary.mappings
 
 ## Miscellaneous
 
-- `]q` - next on quick fix list `:h unimpaired`
+- `]q` - next on quick fix list `:h ]q`
 
-- `[q` - previous on quick fix list `:h unimpaired`
+- `[q` - previous on quick fix list `:h [q`
