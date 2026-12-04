@@ -77,7 +77,6 @@ packages:
       - adobe-creative-cloud
       - claude-code
       - dash
-      - docker-desktop
       - elgato-stream-deck
       - figma
       - firefox
@@ -93,6 +92,11 @@ packages:
       - tunnelblick
       - vagrant
       - webstorm
+    cask_by_hosttype:
+      private:
+        - rancher
+      work:
+        - docker-desktop
     mas:
       - name: "Lungo"
         id: 1263070803
