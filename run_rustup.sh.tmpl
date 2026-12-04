@@ -26,5 +26,16 @@ ln -sf ~/.cargo/bin/cargo-binstall-raw/cargo-binstall ~/.cargo/bin/cargo-binstal
 cargo binstall -y {{ range .rustup.binstall -}}
 {{ printf "%s " . }}
 {{- end }}
-espup install
+
+if ! rustup toolchain list | grep -Eq '^esp( |$)'; then
+  espup install
+else
+  # espup runs every install step (a noisy no-op) even when already current
+  esp_installed=$(rustc +esp --version | sed -nE 's/.*\(([0-9.]+)\)$/\1/p')
+  esp_latest=$(curl -fsSL https://api.github.com/repos/esp-rs/rust-build/releases/latest |
+    sed -nE 's/.*"tag_name": *"v([^"]+)".*/\1/p')
+  if [ -n "$esp_latest" ] && [ "$esp_installed" != "$esp_latest" ]; then
+    espup update
+  fi
+fi
 
