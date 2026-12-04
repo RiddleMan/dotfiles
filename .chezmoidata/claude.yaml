@@ -5,6 +5,12 @@ claude:
   settings:
     model: opus
     theme: auto
+    hooks:
+      PreToolUse:
+        - matcher: Bash
+          hooks:
+            - type: command
+              command: ~/.claude/hooks/install-guard.sh
   common:
     skills:
       - source: vercel-labs/skills
