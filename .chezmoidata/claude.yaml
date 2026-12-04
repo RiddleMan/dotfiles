@@ -10,10 +10,21 @@ claude:
       - source: vercel-labs/skills
         skills: [find-skills]
       - source: mattpocock/skills
-        skills: [setup-matt-pocock-skills]
+        skills:
+          - setup-matt-pocock-skills
+          - grilling
+          - grill-me
+          - grill-with-docs
+          - prototype
+          - wayfinder
+          - research
+          - retro
+          - to-spec
+          - to-tickets
+          - implement
+          - code-review
     marketplaces: []
-    plugins:
-      - mattpocock-skills@claude-plugins-official
+    plugins: []
   work:
     skills: []
     marketplaces: []
