@@ -77,11 +77,15 @@ jobs:
           ~/bin/chezmoi diff --no-pager --exclude=encrypted,scripts,externals
           ~/bin/chezmoi verify --exclude=encrypted,scripts
 
+      # In a pty: without a terminal zle can't start, and fzf's shell
+      # integration errors restoring it
       - name: Check zsh startup
         run: |
-          stderr=$(zsh -i -c exit 2>&1 >/dev/null)
-          if [ -n "$stderr" ]; then
-            echo "$stderr"
+          err="$RUNNER_TEMP/zsh-stderr"
+          script -q /dev/null zsh -c "zsh -i -c exit 2>'$err'" \
+            </dev/null >/dev/null
+          if [ -s "$err" ]; then
+            cat "$err"
             exit 1
           fi
 
