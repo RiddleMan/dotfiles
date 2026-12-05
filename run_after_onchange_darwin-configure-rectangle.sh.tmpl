@@ -4,6 +4,8 @@
 app_name="Rectangle"
 plist_name="com.knollsoft.Rectangle"
 
+[ -d "/Applications/$app_name.app" ] || exit 0
+
 killall "$app_name"
 
 defaults write "$plist_name" hideMenubarIcon -int 1

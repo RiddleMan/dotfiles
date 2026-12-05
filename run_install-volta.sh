@@ -2,5 +2,4 @@
 
 set -e
 
-volta setup
 volta install node

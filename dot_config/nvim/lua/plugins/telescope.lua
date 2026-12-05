@@ -9,9 +9,7 @@ return {
       "nvim-telescope/telescope-ui-select.nvim",
       {
         "junegunn/fzf",
-        build = function()
-          vim.fn["fzf#install"]()
-        end,
+        build = "./install --bin",
       },
       {
         "nvim-telescope/telescope-fzf-native.nvim",
