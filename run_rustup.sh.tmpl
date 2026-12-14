@@ -2,13 +2,8 @@
 
 set -e
 
-has_rustup() {
-  type rustup >/dev/null 2>&1
-}
-
-if ! has_rustup; then
-  rustup-init -y
-fi
+# brew's rustup is keg-only: its cargo and rustc proxies aren't linked
+PATH="$(brew --prefix rustup)/bin:$HOME/.cargo/bin:$PATH"
 
 rustup update
 rustup toolchain install {{ range .rustup.toolchain -}}
