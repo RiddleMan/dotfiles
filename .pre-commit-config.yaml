@@ -51,7 +51,3 @@ repos:
       rev: v2.5.2
       hooks:
           - id: stylua
-ci:
-    # They don't run int pre-commit.ci, but once I move to GitHub Actions
-    # https://github.com/RiddleMan/dotfiles/issues/12
-    skip: [shellcheck, shfmt]

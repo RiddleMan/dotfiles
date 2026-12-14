@@ -1,0 +1,104 @@
+---
+name: install
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        hosttype: [private, work]
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Write chezmoi config and link source dir
+        run: |
+          mkdir -p ~/.local/share ~/.config/chezmoi
+          ln -s "$GITHUB_WORKSPACE" ~/.local/share/chezmoi
+          cat > ~/.config/chezmoi/chezmoi.toml <<EOF
+          [data]
+            hosttype = "${{ matrix.hosttype }}"
+            email = "ci@example.com"
+
+          [hooks.read-source-state.pre]
+            command = ".local/share/chezmoi/.install-required-tools.sh"
+          EOF
+
+      # Before the op stub is on PATH, so the hook installs 1Password as on a
+      # fresh machine
+      - name: Bootstrap required tools
+        run: ./.install-required-tools.sh
+
+      - name: Stub 1Password CLI
+        run: |
+          mkdir -p ~/.local/ci-bin
+          cp .github/install/op ~/.local/ci-bin/op
+          echo "$HOME/.local/ci-bin" >> "$GITHUB_PATH"
+
+      - name: Skip casks and App Store apps
+        run: |
+          ruby -ryaml -e '
+            data = YAML.load_file(".chezmoidata/packages.yaml")
+            d = data["packages"]["darwin"]
+            casks = d["cask"] + d["cask_by_hosttype"].values.flatten
+            mas = d["mas"].map { |app| app["id"] }
+            puts "HOMEBREW_BUNDLE_CASK_SKIP=#{casks.join(" ")}"
+            puts "HOMEBREW_BUNDLE_MAS_SKIP=#{mas.join(" ")}"
+          ' >> "$GITHUB_ENV"
+
+      - name: Install dotfiles
+        run: |
+          cd ~
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- \
+            init --apply --exclude=encrypted
+
+      - name: Verify target state
+        run: |
+          ~/bin/chezmoi status --exclude=encrypted,scripts
+          ~/bin/chezmoi diff --no-pager --exclude=encrypted,scripts,externals
+          ~/bin/chezmoi verify --exclude=encrypted,scripts
+
+      # In a pty: without a terminal zle can't start, and fzf's shell
+      # integration errors restoring it
+      - name: Check zsh startup
+        run: |
+          err="$RUNNER_TEMP/zsh-stderr"
+          script -q /dev/null zsh -c "zsh -i -c exit 2>'$err'" \
+            </dev/null >/dev/null
+          if [ -s "$err" ]; then
+            cat "$err"
+            exit 1
+          fi
+
+      - name: Check skipped casks and App Store apps still resolve
+        run: |
+          failed=""
+          for cask in $HOMEBREW_BUNDLE_CASK_SKIP; do
+            brew info --cask "$cask" >/dev/null || failed="$failed $cask"
+          done
+          for id in $HOMEBREW_BUNDLE_MAS_SKIP; do
+            mas info "$id" >/dev/null || failed="$failed $id"
+          done
+          if [ -n "$failed" ]; then
+            echo "Unresolved:$failed"
+            exit 1
+          fi

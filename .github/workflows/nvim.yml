@@ -1,0 +1,52 @@
+---
+name: nvim
+
+"on":
+  push:
+    branches: [main]
+    paths: &paths
+      - dot_config/nvim/**
+      - run_onchange_after_install-nvim-plugins.sh.tmpl
+      - .chezmoiexternal.toml
+      - .github/nvim/**
+      - .github/workflows/nvim.yml
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nvim:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Neovim, tree-sitter CLI and chezmoi
+        run: brew install neovim tree-sitter-cli chezmoi
+
+      - name: Render nvim config and lazy.nvim
+        run: >-
+          chezmoi apply --source "$GITHUB_WORKSPACE" --parent-dirs
+          ~/.config/nvim ~/.local/share/nvim/site/pack/lazy/start/lazy.nvim
+
+      - name: Install plugins and tooling
+        run: >-
+          chezmoi apply --source "$GITHUB_WORKSPACE"
+          --source-path run_onchange_after_install-nvim-plugins.sh.tmpl
+
+      - name: Check startup
+        timeout-minutes: 5
+        run: nvim --headless --cmd "luafile .github/nvim/startup.lua"
+
+      - name: Check parsers and language servers
+        timeout-minutes: 5
+        run: nvim --headless "+luafile .github/nvim/languages.lua"

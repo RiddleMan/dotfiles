@@ -23,7 +23,7 @@ unescapeString() {
 tmux_clear() {
   clear
 
-  if [[ -n "$TMUX" ]]; then
+  if [ -n "$TMUX" ]; then
     tmux clear-history
   fi
 }

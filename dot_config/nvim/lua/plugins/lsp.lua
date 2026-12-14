@@ -219,25 +219,7 @@ return {
         end,
       })
 
-      require("mason-lspconfig").setup({
-        -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
-        ensure_installed = {
-          "html",
-          "cssls",
-          "ts_ls",
-          "ansiblels",
-          "bashls",
-          "dockerls",
-          "eslint",
-          "graphql",
-          "ltex_plus",
-          "jsonls",
-          "marksman",
-          "lua_ls",
-          "yamlls",
-          "vimls",
-        },
-      })
+      require("mason-lspconfig").setup()
 
       vim.diagnostic.config({
         virtual_text = false,

@@ -9,6 +9,8 @@ packages:
       - samuelmeuli/tap
       - teamookla/speedtest
       - OJFord/formulae
+    # Third-party tap formulae need their full tap/name: only those get
+    # trusted: true, without which Homebrew refuses to load them
     brew:
       - act
       - bash
@@ -41,7 +43,7 @@ packages:
       - jq
       - k9s
       - llvm
-      - loginitems
+      - ojford/formulae/loginitems
       - mas
       - mprocs
       - ncdu
@@ -54,7 +56,7 @@ packages:
       - rustup-init
       - shellcheck
       - shfmt
-      - speedtest
+      - teamookla/speedtest/speedtest
       - stylua
       - tilt
       - tmux
