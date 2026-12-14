@@ -65,6 +65,19 @@ jobs:
             puts "HOMEBREW_BUNDLE_MAS_SKIP=#{mas.join(" ")}"
           ' >> "$GITHUB_ENV"
 
+      # Otherwise the runner image's Rust, and its PATH entries, hide a fresh
+      # machine's missing one
+      - name: Remove the runner's Rust
+        run: |
+          brew uninstall --force --ignore-dependencies rustup
+          rm -rf ~/.cargo ~/.rustup
+          PATH=$(echo "$PATH" | tr : '\n' |
+            grep -vF -e /opt/rustup/ -e /.cargo/ | paste -sd: -)
+          if command -v cargo || command -v rustup; then
+            exit 1
+          fi
+          echo "PATH=$PATH" >> "$GITHUB_ENV"
+
       - name: Install dotfiles
         run: |
           cd ~

@@ -5,6 +5,9 @@
 
 set -e
 
+# avante builds with cargo, which brew's keg-only rustup doesn't link
+PATH="$(brew --prefix rustup)/bin:$PATH"
+
 nvim --headless \
   "+Lazy! restore" \
   "+lua require('tooling').install()" \

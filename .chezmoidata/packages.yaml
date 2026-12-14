@@ -23,6 +23,7 @@ packages:
       - colordiff
       - corepack
       - ctop
+      - dekit
       - dive
       - dockerize
       - dust
@@ -45,7 +46,6 @@ packages:
       - llvm
       - ojford/formulae/loginitems
       - mas
-      - mprocs
       - ncdu
       - nghttp2
       - nmap
@@ -53,7 +53,7 @@ packages:
       - pinentry-mac
       - pre-commit
       - ripgrep
-      - rustup-init
+      - rustup
       - shellcheck
       - shfmt
       - teamookla/speedtest/speedtest
