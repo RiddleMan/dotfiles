@@ -31,3 +31,4 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply RiddleMan --ssh
 
 - [Neovim](./docs/neovim.md)
 - [Music](./docs/music.md)
+- [Anne Pro 2](./docs/annepro2.md)
